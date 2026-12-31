@@ -95,6 +95,7 @@ import { category_bm_bt_star_minus1_y_nss_v2 } from '@/notations/BM-like/Minus1_
 import { category_bm_bt_star_minus1_y_nss_v3 } from '@/notations/BM-like/Minus1_Y_nSS-series/BT_star_Minus1_Y_nSS-v3.ts';
 import { category_translators } from '@/notations/translators/categories.ts';
 import { Translator_BM_BOCF } from '@/notations/translators/BM-BOCF.ts';
+import { omega_y_unified } from '@/notations/translators/omega-y-unified.ts';
 import { omega_Y_1257omega, omega_Y_12omega, omega_Y_skew } from '@/notations/Y/variants.ts';
 import { weak_omega_Y } from '@/notations/Y/weak-omega-Y.ts';
 import { TUPMS } from '@/notations/BM-like/TUPMS.ts';
@@ -200,6 +201,7 @@ register_notation(omega_Y_weak);
 register_notation(omega_Y_actual);
 register_notation(omega_Y_medium);
 register_notation(omega_Y_strong);
+register_notation(omega_y_unified);
 register_category(category_y_variants);
 register_notation(omega_Y_12omega);
 register_notation(omega_Y_1257omega);
