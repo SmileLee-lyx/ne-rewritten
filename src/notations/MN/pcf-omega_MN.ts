@@ -1,5 +1,6 @@
 import { anti_lex_compare, bind2, boolean_compare, lex_compare, number_compare, tuple_lex_compare } from '@/utils.ts';
-import { NotationDefinition } from '@/notation-definition.ts';
+import { omega_MN } from './Omega_MN.ts';
+import { resolve_display, type NotationDefinition } from '@/notation-definition.ts';
 import { MN_FS_variants } from '@/notations/notation_utils.ts';
 
 type Vertical = number[];
@@ -480,6 +481,28 @@ function convert_from_mn(expr: Expr_MN): Expr {
     return result;
 }
 
+// Omega_MN uses one-based parent columns and its own Limit sentinel.
+// Share only its display and diagram code, never its fundamental sequences.
+function to_omega(expr: Expr): Expr_MN {
+    if (is_infinity(expr)) return omega_MN.init()[0];
+    return convert_to_mn(expr).map((col) => col.map(([p, k]): Entry_MN => [p + 1, k]));
+}
+
+function from_omega(expr: Expr_MN): Expr {
+    if (omega_MN.compare(expr, omega_MN.init()[0]) === 0) return INFINITY;
+    return convert_from_mn(expr.map((col) => col.map(([p, k]): Entry_MN => [p - 1, k])));
+}
+
+function omega_view(key: string) {
+    const view = resolve_display(omega_MN.display_equiv![key]);
+    return {
+        name: view.name,
+        plain: (m: Expr) => view.plain(to_omega(m)),
+        html: (m: Expr) => view.html(to_omega(m)),
+        from_display: (s: string) => from_omega(view.from_display!(s)),
+    };
+}
+
 export const pcf_omega_mn: NotationDefinition<Expr> = {
     id: 'pcf-omega-mn',
     name: "PCF's ωMN",
@@ -495,7 +518,16 @@ export const pcf_omega_mn: NotationDefinition<Expr> = {
             plain: (m) => mn_display(convert_to_mn(m)),
             from_display: (str) => convert_from_mn(mn_from_display(str)),
         },
+        layer: omega_view('layer'),
+        'layer simple': omega_view('layer simple'),
+        marked: omega_view('marked'),
+        simple: omega_view('simple'),
     },
+    draw_diagram: {
+        ...omega_MN.draw_diagram!,
+        draw_diagram: (m, data) => omega_MN.draw_diagram!.draw_diagram(to_omega(m), data),
+    },
+    mountain_view: (m, data) => omega_MN.mountain_view!(to_omega(m), data),
     ...MN_FS_variants(expand, is_infinity, infinity_FS, is_limit, display, column_compare, truncate),
     is_limit,
     compare,
